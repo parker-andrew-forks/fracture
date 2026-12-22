@@ -131,7 +131,8 @@ fn main() {
                                 "com.rastersoft.ding" => None,
                                 _ => Some(window.clone()),
                             },
-                            None => None,
+                            // The only time the window isn't returned is if it's detected as 'com.rastersoft.ding'
+                            None => Some(window.clone()),
                         },
                         None => None,
                     }
