@@ -176,6 +176,14 @@ pub struct ScanRequest {
     request_time: SystemTime,
 }
 
+impl ScanRequest {
+    pub fn new() -> Self {
+        Self {
+            request_time: SystemTime::now(),
+        }
+    }
+}
+
 pub fn start_mirroring(
     window: Option<gnome_window_calls::abstraction::Window>,
     dbus_channels: crate::application_channel_creator::DbusSide,

@@ -1,8 +1,10 @@
 use super::{
-    input::events_mouse::ResizeInteractionsState, overlay_ui::UiFlag, window_cropping::CroppedArea,
+    input::events_mouse::ResizeInteractionsState,
+    overlay_ui::UiFlag,
+    window_cropping::{AiWindowSize, CroppedArea},
 };
 use crate::{
-    application_channel_creator::GpuChannelSide,
+    application_channel_creator::{GpuChannelSide, GtkWindow},
     gpu_mirror_display::{event_loop::WrappedBridge, pipeline_definitions::SelectedGpuCaps},
     gtk_user_interfaces::settings_ui::SETTINGS_IS_RUNNING,
     stream_creation::utility_gnome_video_frame::PredictedWgpuFrameFormat,
@@ -264,6 +266,7 @@ pub struct AppStatistics {
 
 pub struct AppState {
     pub cropped: Option<CroppedArea>,
+    pub ai_window_size: Option<AiWindowSize>,
     pub initialization_checks: InitState,
     pub last_iteration: PreviousIteration,
     pub intricate_todo_refactor: IntricateState,
@@ -328,7 +331,11 @@ impl SettingsGtk {
     }
 
     /// Even when reporting Ok(()), it can seem like it failed if it immediately closes again
-    pub fn gtk_open_signal(&self, app: &Application) -> Result<(), OpenSettingsErr> {
+    pub fn gtk_open_signal(
+        &self,
+        app: &Application,
+        window: GtkWindow,
+    ) -> Result<(), OpenSettingsErr> {
         let before = app.configuration.active.clone();
 
         if let Err(e) = app.external.channels.gpu_sender_request.send(before) {
@@ -348,7 +355,7 @@ impl SettingsGtk {
             }
         }
 
-        let res = app.external.channels.start_settings_ui.send(());
+        let res = app.external.channels.start_settings_ui.send(window);
 
         if let Err(e) = res {
             return Err(OpenSettingsErr::FailedToSendStartSignal(e));
@@ -449,7 +456,7 @@ pub const COMPLETE_RESIZE_ON_NEW_SETTINGS_AFTER: i32 = 60;
 pub enum OpenSettingsErr {
     FailedToUpdateState(SendError<UiState>),
     ThreadPredictedTerminated(ShutdownSettingsErr),
-    FailedToSendStartSignal(SendError<()>),
+    FailedToSendStartSignal(SendError<GtkWindow>),
 }
 
 #[derive(Debug)]

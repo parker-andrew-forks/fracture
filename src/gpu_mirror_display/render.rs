@@ -8,7 +8,7 @@ use super::{
         TextureTransformed, Vertex, add_verticies_to_gpu_buffer,
         calculate_frame_transformations_for_settings,
     },
-    window_cropping::{CroppedArea, if_crop_button_is_active},
+    window_cropping::{CroppedArea, if_ai_crop_apply, if_crop_button_is_active},
     window_resizing::{if_settings_maintain_aspect_ratio, if_surface_size_changed},
 };
 use crate::{
@@ -67,6 +67,8 @@ pub fn on_redraw(mut app: &mut Application) {
 
     if let Some(frame) = data {
         app.app_state.last_iteration.last_reported_offsets = frame.last_known_offsets;
+
+        if_ai_crop_apply(&mut app, &frame);
 
         if let FrameData::DmaBuffers(_) = *frame.frame_data {
             dma_copy = Some(frame.frame_data.clone());

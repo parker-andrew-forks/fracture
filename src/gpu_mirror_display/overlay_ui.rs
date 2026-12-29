@@ -6,6 +6,8 @@ use super::{
     window_cropping::start_crop_selection,
 };
 use crate::{
+    ai,
+    application_channel_creator::GtkWindow,
     global_application_state::load_profiles,
     gpu_mirror_display::state::Application,
     ui_state::{CreateUiState, RemoveColors, TitleBarDisplay, UiState},
@@ -64,6 +66,39 @@ pub fn write_ui_texture_and_handle_ui_actions(
                 (x, y),
             ); */
         } else if *&app.user_interaction.mouse_over_screen {
+            // AI button
+            {
+                let img_position = (10, 10);
+
+                let is_hovered = mouse_in_img_bounds(
+                    &mouse_position,
+                    &img_position,
+                    &binary_images::ICON_AI_NO_FILL,
+                    &mut found_hover,
+                );
+
+                let image = if is_hovered {
+                    &binary_images::ICON_AI_FILL
+                } else if ai::agent::is_active() {
+                    &binary_images::ICON_AI_ACTIVE
+                } else {
+                    &binary_images::ICON_AI_NO_FILL
+                };
+
+                write_image_to_texture(app, &texture, image, img_position);
+
+                if found_remove_mouse_click(
+                    &mut app.user_interaction.mouse_clicks,
+                    &img_position,
+                    &binary_images::ICON_AI_NO_FILL,
+                ) {
+                    let _ = app
+                        .external
+                        .settings_ui
+                        .gtk_open_signal(app, GtkWindow::AiChat);
+                }
+            }
+
             // settings button
             {
                 let img_position = (
@@ -98,7 +133,10 @@ pub fn write_ui_texture_and_handle_ui_actions(
                     &img_position,
                     &binary_images::ICON_GEAR_NO_FILL,
                 ) {
-                    let _ = app.external.settings_ui.gtk_open_signal(app);
+                    let _ = app
+                        .external
+                        .settings_ui
+                        .gtk_open_signal(app, GtkWindow::Settings);
                 }
             }
 

@@ -41,6 +41,17 @@ This is a tool written in Rust with WebGPU for Gnome Shell to fracture (crop) an
 
 ![scale_size_set](/readme/clips/dont_scale.gif)
 
+### AI agent
+
+The crop can be controlled by a chat agent. Hover over the mirror, click the **AI** button at the top left, and describe what to keep in view. As an example, "Keep the crop focused on the streamer in this livestream." The crop is then adjusted on an interval. It stops with the **Stop** button, or when a crop is selected manually.
+
+The agent is selected in the settings under `AiAgent`
+
+* **ChatGpt** and **Claude** need an API key from their developer platforms. If the key is empty, `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` is used.
+* **OpenAiCompatible** is for any server that supports OpenAI's chat completions with images, like Ollama for local models.
+
+**While it's active, pictures of the entire recorded window are sent to the selected provider, including the parts that are cropped out.** Each picture is a billed request, but a picture that hasn't changed isn't sent again. API keys are saved unencrypted in `~/.var/app/systems.fracture.launcher/config/fracture/ai.json`, which is only readable by your user. They aren't included with exported profiles.
+
 ### Performance
 
 It does not perform well. This is an early version. It should be possible to optimize it lots, but I'm bored of writing it for now.

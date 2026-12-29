@@ -12,9 +12,19 @@ use crate::{
 
 pub struct ApplicationChannelsCreator;
 
+/// The GTK thread runs one window at a time. Opening one closes the other.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GtkWindow {
+    Settings,
+    AiChat,
+}
+
 pub struct GpuChannelSide {
-    pub start_settings_ui: std::sync::mpsc::Sender<()>,
-    pub new_settings_receiver: (std::sync::mpsc::Receiver<UiState>, std::sync::mpsc::Sender<UiState>),
+    pub start_settings_ui: std::sync::mpsc::Sender<GtkWindow>,
+    pub new_settings_receiver: (
+        std::sync::mpsc::Receiver<UiState>,
+        std::sync::mpsc::Sender<UiState>,
+    ),
     pub gpu_sender_request: std::sync::mpsc::Sender<UiState>,
     pub predicted_frame_fmt_receiver: std::sync::mpsc::Receiver<PredictedWgpuFrameFormat>,
     pub terminate_pipewire_stream: pipewire::channel::Sender<()>,
@@ -34,7 +44,7 @@ pub struct GpuChannelSide {
 }
 
 pub struct UiChannelSide {
-    pub start_signal_receiver: std::sync::mpsc::Receiver<()>,
+    pub start_signal_receiver: std::sync::mpsc::Receiver<GtkWindow>,
     pub updated_state_sender: std::sync::mpsc::Sender<UiState>,
     pub gpu_receiver_request: std::sync::mpsc::Receiver<UiState>,
     pub stop_settings_ui: std::sync::mpsc::Receiver<()>,
@@ -57,8 +67,14 @@ pub struct DbusSide {
     pub new_frame_notifier: std::sync::mpsc::Sender<()>,
 }
 
+/// Used by the AI agent to request pictures of the recording from the rendering thread
+pub struct AiSide {
+    pub gpu_frame_scan_requested: std::sync::mpsc::Sender<ScanRequest>,
+    pub new_frame_notifier: std::sync::mpsc::Sender<()>,
+}
+
 impl ApplicationChannelsCreator {
-    pub fn channels() -> (GpuChannelSide, UiChannelSide, DbusSide) {
+    pub fn channels() -> (GpuChannelSide, UiChannelSide, DbusSide, AiSide) {
         let (s1, r1) = std::sync::mpsc::channel::<_>();
         let (s2, r2) = std::sync::mpsc::channel::<_>();
 
@@ -78,6 +94,11 @@ impl ApplicationChannelsCreator {
         let (s14, r14) = std::sync::mpsc::channel::<_>();
         let (s15, r15) = std::sync::mpsc::channel::<_>();
         let (s16, r16) = std::sync::mpsc::channel::<_>();
+
+        let ai = AiSide {
+            gpu_frame_scan_requested: s9.clone(),
+            new_frame_notifier: s16.clone(),
+        };
 
         (
             GpuChannelSide {
@@ -119,6 +140,7 @@ impl ApplicationChannelsCreator {
                 fps_request: r15,
                 new_frame_notifier: s16,
             },
+            ai,
         )
     }
 }

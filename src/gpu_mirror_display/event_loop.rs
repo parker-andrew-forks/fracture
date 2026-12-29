@@ -1,3 +1,4 @@
+use crate::ai::frame::PIXEL_FORMAT;
 use crate::application_channel_creator::GpuChannelSide;
 use crate::global_application_state::{AVAILABLE_PRESETS, FPS_TRACKING, SAFE_MODE, load_profiles};
 use crate::gpu_mirror_display::defaults::{APPLICATION_NAME, PRESENT_PREFERENCES};
@@ -135,6 +136,8 @@ impl ApplicationHandler<()> for WinitHandler {
 
         // before starting, wait for the video format
         let video_format = channels.predicted_frame_fmt_receiver.recv().unwrap();
+
+        let _ = PIXEL_FORMAT.set(video_format.format);
 
         let at = {
             let size = LogicalSize::new(video_format.width as f64, video_format.height as f64);
@@ -563,6 +566,7 @@ impl ApplicationHandler<()> for WinitHandler {
         let mut app = Application {
             app_state: AppState {
                 cropped: None,
+                ai_window_size: None,
                 current_activity: EnumeratedState::WaitingForSelection,
                 initialization_checks: InitState {
                     dma_startup_checks: DmaStartupChecks {

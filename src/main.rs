@@ -11,6 +11,7 @@ use gtk_user_interfaces::{
 use std::env;
 use stream_creation::start_mirror_stream::start_mirroring;
 
+pub mod ai;
 pub mod application_channel_creator;
 pub mod global_application_state;
 pub mod gpu_mirror_display;
@@ -80,8 +81,11 @@ fn main() {
         }
     }
 
-    let (gpu, ui, dbus) = ApplicationChannelsCreator::channels();
+    let (gpu, ui, dbus, ai) = ApplicationChannelsCreator::channels();
     let (send_init_complete, init_complete) = std::sync::mpsc::channel::<()>();
+
+    // This is never joined. It can be waiting for a response while shutting down.
+    std::thread::spawn(move || ai::agent::run_agent(ai));
 
     let gtk_user_interfaces_handle = std::thread::spawn(move || {
         if *DESKTOP_ENV_IS_GNOME {

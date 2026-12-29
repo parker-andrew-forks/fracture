@@ -1,4 +1,4 @@
-use crate::gpu_mirror_display::state::Application;
+use crate::{application_channel_creator::GtkWindow, gpu_mirror_display::state::Application};
 use std::time::Duration;
 use winit::event_loop::ActiveEventLoop;
 
@@ -41,7 +41,10 @@ pub fn shutdown(ev: &ActiveEventLoop, app: Application) -> Result<ShutdownResult
 
             // The termination check is completed when starting
 
-            let r1 = app.external.settings_ui.gtk_open_signal(&app);
+            let r1 = app
+                .external
+                .settings_ui
+                .gtk_open_signal(&app, GtkWindow::Settings);
             let r2 = app.external.settings_ui.gtk_shutdown_signal(&app);
 
             // There's a case where the termination signal kills the thread before the channels are used. There

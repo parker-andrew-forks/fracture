@@ -1,5 +1,6 @@
+use super::ai_ui::{ai_settings_display, run_chat_app};
 use crate::{
-    application_channel_creator::UiChannelSide,
+    application_channel_creator::{GtkWindow, UiChannelSide},
     global_application_state::{
         AVAILABLE_PRESETS, FOUND_VERSION, SAFE_MODE, VERSION, load_profiles, profiles_filepath,
         reset_profiles, save_profiles,
@@ -192,22 +193,27 @@ pub fn run_settings_ui(mut ui: UiChannelSide) {
     'ui_loop: loop {
         let starter = ui.start_signal_receiver.recv();
 
-        if let Err(e) = starter {
-            println!(
-                "The Settings UI is stopping because the channel was droppped: {:?}",
-                e
-            );
+        let mut requested_window = match starter {
+            Ok(window) => window,
+            Err(e) => {
+                println!(
+                    "The Settings UI is stopping because the channel was droppped: {:?}",
+                    e
+                );
 
-            println!("Killing the Settings UI.");
+                println!("Killing the Settings UI.");
 
-            break 'ui_loop;
-        }
+                break 'ui_loop;
+            }
+        };
 
         {
             *SETTINGS_IS_RUNNING.lock().unwrap() = true;
         };
 
-        while let Ok(_) = ui.start_signal_receiver.try_recv() {}
+        while let Ok(window) = ui.start_signal_receiver.try_recv() {
+            requested_window = window;
+        }
 
         if let Ok(_) = ui.stop_settings_ui.try_recv() {
             println!("Killing the Settings UI.");
@@ -229,7 +235,10 @@ pub fn run_settings_ui(mut ui: UiChannelSide) {
 
         let channels = Rc::new(RefCell::new(ui));
 
-        run_settings_app(&channels, state);
+        match requested_window {
+            GtkWindow::Settings => run_settings_app(&channels, state),
+            GtkWindow::AiChat => run_chat_app(&channels),
+        }
 
         {
             *SETTINGS_IS_RUNNING.lock().unwrap() = false;
@@ -1375,6 +1384,9 @@ pub fn rebuild(v: &Rc<RefCell<UiState>>) -> gtk::Box {
 
     base.append(&gtk::Label::new("RenderMode".into()));
     base.append(&render_modes);
+
+    base.append(&gtk::Label::new("AiAgent".into()));
+    base.append(&ai_settings_display(v));
 
     if let Err(_) = std::env::var(SAFE_MODE) {
         base.append(&gtk::Label::new("Safe Mode".into()));

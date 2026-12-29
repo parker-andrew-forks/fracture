@@ -212,3 +212,45 @@ pub const ICON_DIAMOND_PROFILE_FILL: OverlayImage = OverlayImage {
         rows_per_image: Some(50),
     },
 };
+
+pub const ICON_AI_NO_FILL: OverlayImage = OverlayImage {
+    data: DmaOrCpuMemory::Cpu(include_bytes!("../../img/bin/16.bin")),
+    dimensions: Extent3d {
+        width: 35,
+        height: 25,
+        depth_or_array_layers: 1,
+    },
+    layout: TexelCopyBufferLayout {
+        offset: 0,
+        bytes_per_row: Some(35 * 4),
+        rows_per_image: Some(25),
+    },
+};
+
+pub const ICON_AI_FILL: OverlayImage = OverlayImage {
+    data: DmaOrCpuMemory::Cpu(include_bytes!("../../img/bin/17.bin")),
+    dimensions: Extent3d {
+        width: 35,
+        height: 25,
+        depth_or_array_layers: 1,
+    },
+    layout: TexelCopyBufferLayout {
+        offset: 0,
+        bytes_per_row: Some(35 * 4),
+        rows_per_image: Some(25),
+    },
+};
+
+pub const ICON_AI_ACTIVE: OverlayImage = OverlayImage {
+    data: DmaOrCpuMemory::Cpu(include_bytes!("../../img/bin/18.bin")),
+    dimensions: Extent3d {
+        width: 35,
+        height: 25,
+        depth_or_array_layers: 1,
+    },
+    layout: TexelCopyBufferLayout {
+        offset: 0,
+        bytes_per_row: Some(35 * 4),
+        rows_per_image: Some(25),
+    },
+};
